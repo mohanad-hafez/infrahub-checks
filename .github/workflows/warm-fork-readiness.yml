@@ -1,0 +1,28 @@
+name: Owned fork identity readiness
+on:
+  push:
+    branches: [migration-warm-fork-readiness-20261129-v1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'mohanad-hafez/infrahub-checks'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify owned identity and inherited workflow barriers
+        env:
+          TASK_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir evidence
+          node <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict');
+          (async()=>{assert.equal(process.env.GITHUB_REPOSITORY,'mohanad-hafez/infrahub-checks');const ids=[423337102,423336761,423336763,423336765,423336767,423336769,423336772,423336773,423336776,423336779,423336783,423336787,423336791,423336798,423336802,423336803,423336807,423336808,429492587,429488111,423336811,423336813,423336818,423336820,423336821,423336824,423336826,423336830,423336832,423336835,423336837,423336839,423336841];async function get(path){const r=await fetch('https://api.github.com/repos/mohanad-hafez/infrahub-checks/'+path,{headers:{Authorization:'Bearer '+process.env.TASK_GITHUB_TOKEN,Accept:'application/vnd.github+json'},redirect:'error'});assert.equal(r.status,200);return r.json();}const repo=await get(''),workflows=await get('actions/workflows?per_page=100');assert(repo.fork&&repo.owner.login==='mohanad-hafez');for(const id of ids){const w=workflows.workflows.find(w=>w.id===id);assert(w&&w.state.startsWith('disabled'),'Inherited workflow barrier changed');}fs.writeFileSync('evidence/IDENTITY.json',JSON.stringify({passed:true,repository:process.env.GITHUB_REPOSITORY,run_id:process.env.GITHUB_RUN_ID,sha:process.env.GITHUB_SHA,actor:process.env.GITHUB_ACTOR,source_identity:'Actions job token used only in place for these bounded GETs',inherited:workflows.workflows.filter(w=>ids.includes(w.id)).map(({id,path,state})=>({id,path,state})),models:0,task_publications:0,credential_values_serialized:false},null,2));})().catch(e=>{console.error(e.message);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: owned-fork-readiness
+          path: evidence/
+          retention-days: 30
