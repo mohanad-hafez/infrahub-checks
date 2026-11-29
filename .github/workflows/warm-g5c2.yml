@@ -1,0 +1,58 @@
+name: Controlled warm prepared branch publication
+on:
+  push:
+    branches: [migration-warm-g5c2-20261129-v1]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'mohanad-hafez/infrahub-checks'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+      copilot-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.0.0'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 418c58a723bdba4697c28558330377deabd79870
+          path: original-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Prepare controller
+        run: npm install --global @github/copilot@1.0.108
+      - name: Install pinned warm SDK
+        run: npm ci --prefix pair --ignore-scripts --no-audit --no-fund
+      - name: Verify inherited workflow barriers
+        env:
+          TASK_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict');(async()=>{assert.equal(process.env.GITHUB_REPOSITORY,'mohanad-hafez/infrahub-checks');const old=JSON.parse(fs.readFileSync('pair/INHERITED-WORKFLOW-BARRIERS.json')),r=await fetch('https://api.github.com/repos/mohanad-hafez/infrahub-checks/actions/workflows?per_page=100',{headers:{Authorization:'Bearer '+process.env.TASK_GITHUB_TOKEN,Accept:'application/vnd.github+json'},redirect:'error'});assert.equal(r.status,200);const now=await r.json();for(const x of old){const actual=now.workflows.find(w=>w.id===x.id);assert(actual&&actual.state===x.state&&actual.state.startsWith('disabled'));}fs.writeFileSync('pair/PRETASK-FORK-BARRIERS.json',JSON.stringify({at:new Date().toISOString(),passed:true,repository:process.env.GITHUB_REPOSITORY,run_id:process.env.GITHUB_RUN_ID,inherited:old},null,2));})().catch(e=>{console.error(e.message);process.exitCode=1});
+          NODE
+      - name: Compare
+        env:
+          PUBLICATION_BINDING_NONCE: fork-539a9d5ce8b49b3bff8182f1
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: node pair/run_pair.cjs original-source
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: publication-pair
+          path: |
+            pair/evidence/
+            pair/PRETASK-FORK-BARRIERS.json
+            !pair/evidence/**/client-state/**
+            !pair/evidence/**/warm-client-state/**
+            !pair/evidence/**/mcp.json
+          retention-days: 30

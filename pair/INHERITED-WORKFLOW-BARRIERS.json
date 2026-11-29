@@ -1,0 +1,167 @@
+[
+  {
+    "id": 423337102,
+    "path": ".github/workflows/branch-update.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336761,
+    "path": ".github/workflows/bug-agent-analyst.lock.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336763,
+    "path": ".github/workflows/bug-agent-fix.lock.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336765,
+    "path": ".github/workflows/bug-agent-review.lock.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336767,
+    "path": ".github/workflows/bug-agent-test.lock.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336769,
+    "path": ".github/workflows/chromatic.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336772,
+    "path": ".github/workflows/ci-docker-image.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336773,
+    "path": ".github/workflows/ci.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336776,
+    "path": ".github/workflows/copilot-setup-steps.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336779,
+    "path": ".github/workflows/define-versions.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336783,
+    "path": ".github/workflows/github-releases-to-discord.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336787,
+    "path": ".github/workflows/issue-triage-labeler.lock.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336791,
+    "path": ".github/workflows/issue-triage-sweep.lock.yml",
+    "state": "disabled_fork"
+  },
+  {
+    "id": 423336798,
+    "path": ".github/workflows/keyword-scan.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336802,
+    "path": ".github/workflows/labeler.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336803,
+    "path": ".github/workflows/labels.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336807,
+    "path": ".github/workflows/manage-stale-prs.yml",
+    "state": "disabled_fork"
+  },
+  {
+    "id": 423336808,
+    "path": ".github/workflows/otel-export-trace.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 429492587,
+    "path": ".github/workflows/prepared-branch-pair-v2.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 429488111,
+    "path": ".github/workflows/prepared-branch-pair.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336811,
+    "path": ".github/workflows/publish-dev-docker-image.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336813,
+    "path": ".github/workflows/publish-preview-dev-docker-image.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336818,
+    "path": ".github/workflows/publish-pypi.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336820,
+    "path": ".github/workflows/push-bench-image.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336821,
+    "path": ".github/workflows/release.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336824,
+    "path": ".github/workflows/repository-dispatch.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336826,
+    "path": ".github/workflows/schedule-publish-docker-image.yml",
+    "state": "disabled_fork"
+  },
+  {
+    "id": 423336830,
+    "path": ".github/workflows/sync-docs.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336832,
+    "path": ".github/workflows/update-compose-file-and-chart.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336835,
+    "path": ".github/workflows/update-sdk-compatibility-docs.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336837,
+    "path": ".github/workflows/update-sdk-submodule.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336839,
+    "path": ".github/workflows/uv-check.yml",
+    "state": "disabled_manually"
+  },
+  {
+    "id": 423336841,
+    "path": ".github/workflows/version-upgrade.yml",
+    "state": "disabled_manually"
+  }
+]

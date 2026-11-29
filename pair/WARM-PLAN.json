@@ -1,0 +1,91 @@
+{
+  "category": "G5C2",
+  "model": null,
+  "sdk": "1.0.30",
+  "cli": "1.0.108",
+  "order": [
+    "agent",
+    "code",
+    "code",
+    "agent",
+    "agent",
+    "code"
+  ],
+  "code_controllers": [
+    "code.cjs"
+  ],
+  "prompt_file": "prompt.md",
+  "available_tools": [
+    "publication-read_publication_state",
+    "publication-push_to_pull_request_branch"
+  ],
+  "source_input_bindings": {
+    "run_pair.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\run_pair.cjs",
+      "sha256": "e82884c93b04ee16ebbde59fcb417192a180b00cc57c46dd55308017d6697ebb",
+      "bytes": 8544
+    },
+    "publish.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\publish.cjs",
+      "sha256": "dd40111b95b4c303232cf38a756e2c4c70fa41ce48c01d2d2cf6f81eae95ee1a",
+      "bytes": 8358
+    },
+    "backend.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\backend.cjs",
+      "sha256": "8ee6908a0a312749a0de72f8e2a467ceb8b94d39d3f0d82c1369b20244d5cc1a",
+      "bytes": 1656
+    },
+    "readback_guard.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\readback_guard.cjs",
+      "sha256": "973f5aa5ee191599d46b10d81cd6b60ab2a3608f9d5f666a4510d62cc612f1c6",
+      "bytes": 177
+    },
+    "mcp.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\mcp.cjs",
+      "sha256": "d961a902b77fdee7d5ed5a0536cf4bd75dd96157e624ea96dfdeb0860f545c5f",
+      "bytes": 889
+    },
+    "client.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\client.cjs",
+      "sha256": "2a802c60bfdc25aef614b8b4272a4ae9e7573d62a61392f8bee5f3e9af21f587",
+      "bytes": 403
+    },
+    "code.cjs": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\code.cjs",
+      "sha256": "aace729e1aa77cd64c7eaa30e292f95c93c1dcf8beb8f16a28710d379dda82ed",
+      "bytes": 382
+    },
+    "prompt.md": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\prompt.md",
+      "sha256": "d4c304a59cd0e1c954a62c0b24b06cf9f89b12204bb09ffa7f0a7fed2622c68f",
+      "bytes": 513
+    },
+    "BOUND-PLAN-V1.json": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\BOUND-PLAN-V1.json",
+      "sha256": "e96f31b71f6c91ce8b1dd978e3b1d2ff35564cc36bbda8f173c58310479e7641",
+      "bytes": 9854
+    },
+    "aw-ai-bug-pipeline-10646-convert-idempotent-d956ce950fd96e9a.bundle": {
+      "path": "C:\\Users\\magic\\Projects\\wip-26-mohanad-agentic_workflow\\analysis\\migration\\followup-20261118\\resume-20261124\\publication-pair-v2\\aw-ai-bug-pipeline-10646-convert-idempotent-d956ce950fd96e9a.bundle",
+      "sha256": "d7e2da2e32b089202a119c9524f2b7d5b2588370761239a0653953d6b3425764",
+      "bytes": 1747,
+      "binary": true
+    }
+  },
+  "neutral_prefix": "This is a neutral pre-task readiness check. Do not call tools or inspect task data. Reply with exactly READY.",
+  "continuation_prefix": "The selected operation is complete. The unchanged trusted task checker has verified the effect. Preserve the completed instructions and tool results below as context for later work.",
+  "continuation_suffix": "Do not repeat the completed operation. Do not call tools. Acknowledge that the workflow can continue. Reply with exactly READY.",
+  "scope": "Prepared frozen commits published on six new draft PRs on the owned infrahub-checks fork. Original signed GraphQL commit checks, exact file/blob/message/tree guards, current-head/readback guard and bot activation-comment update retained. One persistent client/session spans neutral prefix, task, source native checks and common receipt continuation. No upstream writes or inherited workflow activation. Current routed policy; no historical or fixed-model whole-workflow claim.",
+  "fresh_binding_nonce": "fork-539a9d5ce8b49b3bff8182f1",
+  "version": "controlled-warm-owned-fork-routed-v3",
+  "branch": "migration-warm-g5c2-20261129-v1",
+  "repository_prefix": "pair",
+  "model_policy": "provider-routed",
+  "request_model_strategy": "provider-default",
+  "accepted_actual_models": [
+    "mai-code-2-flash",
+    "gpt-6-luna"
+  ],
+  "model_pooling_rule": "Routed policy only. Record every actual model by phase; keep earlier fixed-model trials separate.",
+  "frozen_at": "2026-11-29T20:53:51.695Z"
+}
