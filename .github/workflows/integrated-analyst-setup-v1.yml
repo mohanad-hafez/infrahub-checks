@@ -1,0 +1,42 @@
+name: Prepare test input
+on:
+  workflow_dispatch:
+  push:
+    branches: [integrated-analyst-setup-20261201-v1]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'mohanad-hafez/infrahub-checks'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const fs = require('fs'), crypto = require('crypto');
+            const save = x => fs.writeFileSync('setup-journal.json', JSON.stringify(x, null, 2));
+            const issue_number = 17;
+            const comments = await github.paginate(github.rest.issues.listComments, {...context.repo, issue_number, per_page: 100});
+            if (comments.length) throw Error('Input already has comments; inspect before any repeat');
+            const response = await github.rest.repos.getContent({...context.repo, path: '.github/experiment-inputs/analyst-analysis.txt', ref: context.sha});
+            if (Array.isArray(response.data) || response.data.type !== 'file') throw Error('Missing frozen analysis');
+            const body = Buffer.from(response.data.content, 'base64').toString('utf8');
+            if (crypto.createHash('sha256').update(body).digest('hex') !== '247a46eb41675ee7aa710ed8d97e070a72a0af519ec57fa584dbd4df607ae63a') throw Error('Analysis bytes changed');
+            const journal = {issue_number, run_id: context.runId, requests: []};
+            for (const text of [body, 'Setup complete.']) {
+              const row = {body_sha256: crypto.createHash('sha256').update(text).digest('hex'), state: 'pending'};
+              journal.requests.push(row); save(journal);
+              const created = await github.rest.issues.createComment({...context.repo, issue_number, body: text});
+              if (created.data.user.login !== 'github-actions[bot]') throw Error('Unexpected actual author');
+              row.state = 'confirmed'; row.comment = created.data; save(journal);
+            }
+            fs.writeFileSync('input-comments.json', JSON.stringify(await github.paginate(github.rest.issues.listComments, {...context.repo, issue_number, per_page: 100}), null, 2));
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: input-preparation
+          path: |
+            setup-journal.json
+            input-comments.json

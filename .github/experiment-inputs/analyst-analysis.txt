@@ -1,0 +1,56 @@
+## Root cause analysis for #10307
+
+**Issue:** bug: validate_database does not retry TransientError, so infrahub upgrade aborts with DatabaseUnavailable while Neo4j is still recovering
+**Based on:** `817e3057ddcac23d8117b557e27a5d35febacccb`
+**Bug clarity:** CLEAR
+**Code identification:** RESOLVED
+
+### Root cause
+`validate_database` only catches `ClientError`, but `DatabaseUnavailable` (raised while a large Neo4j store is still recovering) is a `TransientError`, so the `retry=5` budget passed down from `get_db` never applies and the first attempt propagates.
+
+### Affected files
+- `backend/infrahub/database/__init__.py` -- lines 493-508 (`validate_database`): the sole `except ClientError as exc:` clause (line 498) is too narrow. `TransientError` / `DatabaseUnavailable` are not `ClientError` subclasses, so they skip the retry/sleep/recurse path and bubble straight out of the first attempt.
+- `backend/infrahub/database/__init__.py` -- lines 571-577 (`is_retriable_db_error`): reference point, not a culprit. It already classifies `TransientError` as retriable, so the two code paths in the same module disagree about whether a transient error is worth retrying.
+- `backend/infrahub/workers/dependencies.py` -- line 78 (`build_database`): the caller that funds the retry budget via `get_db(retry=5)`; it is correct and needs no change -- it just never gets a chance to spend the budget.
+
+### Explanation
+Call path from the report is accurate: `build_database` -> `get_db(retry=5)` -> `validate_database(..., retry=5)` -> `session.run("SHOW TRANSACTIONS")`.
+
+The exception hierarchy is: `DatabaseUnavailable` (neo4j code `Neo.TransientError.General.DatabaseUnavailable`) subclasses `TransientError`, which subclasses `Neo4jError`. `ClientError` is a *sibling* of `TransientError` under `Neo4jError`, not an ancestor -- so `except ClientError` does not catch `DatabaseUnavailable`.
+
+Because the compose healthcheck (`development/docker-compose-database-neo4j.yml` and the testcontainers compose files) only probes `(localhost/redacted) Neo4j reports the container healthy while the individual `neo4j` database is still coming online. During that window, `SHOW TRANSACTIONS` against the still-recovering database raises `DatabaseUnavailable`. Since that is not a `ClientError`, the retry/sleep/recurse block (lines 502-506) is bypassed entirely and the exception aborts the command on the first attempt -- defeating the very retry budget that exists for this situation.
+
+The `create_db` branch (lines 499-500) is genuinely `ClientError`-specific (it keys off `Neo.ClientError.Database.DatabaseNotFound`), so the fix must preserve that path while extending retry coverage to transient/unavailable errors.
+
+## Fix strategy
+
+**Approach:** In `validate_database`, extend the retry handling so that transient database-startup errors are also waited out under the existing `retry`/`retry_interval` budget, while keeping the `ClientError` `DatabaseNotFound` -> `create_database` behavior unchanged. The cleanest shape is to add a second handler (e.g. `except (TransientError, ServiceUnavailable) as exc:`) that performs the same sleep-and-recurse-with-`retry - 1` logic and re-raises once the budget is exhausted -- the transient path does not need the `create_db` logic. Both `TransientError` and `ServiceUnavailable` are already imported at the top of the module (line 26). Consider whether the create-db path and the retry path can share a small local retry helper to avoid duplicating the sleep/recurse/`raise` block, but do not over-engineer.
+
+Including `ServiceUnavailable` is recommended because the issue's "Additional Information" notes the same premature-healthy window affects `infrahub-server` and `task-worker` startup, and a not-yet-listening bolt endpoint surfaces as `ServiceUnavailable` (a `DriverError`, sibling to `Neo4jError`) rather than `DatabaseUnavailable`. Confirm the exact classes to include against the installed neo4j driver -- `neo4j` was not importable in this analysis sandbox, so the MRO facts above are taken from the reporter and the driver docs, not executed here.
+
+**Scope:** Small, localized change to the single `validate_database` function in `backend/infrahub/database/__init__.py` (roughly the 493-508 block). No signature change is required -- `retry`/`retry_interval` already exist. No caller changes.
+
+**Do NOT:**
+- Do NOT "fix" this by editing `is_retriable_db_error` -- that helper is already correct and is used for transaction replay, not validation. Changing it does not touch the `validate_database` except clause and risks scope creep.
+- Do NOT broaden the handler to a bare `except Exception:` or even `except Neo4jError:` that swallows non-retriable errors (e.g. auth failures, syntax errors) into the retry loop -- a permanently-broken condition would then spin for the full budget and mask the real error. Catch specifically the transient/unavailable classes.
+- Do NOT remove, reorder, or bypass the `create_db` / `DatabaseNotFound` branch when adding the new handler.
+- Do NOT attempt to fix this in the compose healthcheck (making it probe `SHOW DATABASE ... currentStatus`). The reporter explicitly frames the retry budget as the intended mechanism; a healthcheck change is a separate, larger operational change and is out of scope for this bug.
+- Do NOT introduce a new config setting or new retry framework -- reuse the existing `retry` / `retry_interval` parameters.
+
+## Notes for downstream steps
+- The reporter's MRO/`issubclass` claims could not be executed here (`neo4j` is not installed in this sandbox). The test-writer/fixer should confirm `issubclass(DatabaseUnavailable, ClientError) is False` and `issubclass(DatabaseUnavailable, TransientError) is True` against the pinned driver before finalizing.
+- `validate_database` recurses with `create_db=False` on retry and decrements `retry`; the base case is `retry == 0` -> re-raise. A test should assert that a `DatabaseUnavailable` sequence that clears within the budget succeeds, and that one that never clears re-raises after exactly `retry + 1` attempts.
+- `validated_database` is a module-level dict cache keyed by database name and is set on success (line 496). Any test that calls `validate_database` should clear/reset that dict to avoid cross-test leakage; note `get_db` also short-circuits validation entirely when the name is already in `validated_database` (line 563).
+- Existing retry tests live in `backend/tests/unit/database/test_retry_db_transaction.py` and drive errors via `AsyncMock`/`patch`. Per `.agents/rules/testing-python.md` the preferred pattern is a small fake driver/session adapter (an object exposing `.session(database=...)` returning a fake session whose `.run()` raises a scripted sequence of neo4j errors) rather than `unittest.mock`; the external-driver boundary is the closest analog to the "external API" exception, but a hand-written fake keeps this within the no-mock guideline. Pass `retry_interval=0` (or a tiny value) to keep the test fast instead of sleeping real seconds.
+- Suggested test location mirroring source: `backend/tests/unit/database/test_validate_database.py` (a fast unit test -- no real DB needed since only the exception-dispatch logic is under test). A `neo4j` marker / component test against a real database is not necessary to cover this branch.
+- Remember a changelog fragment under `changelog/` for the fix (see the creating-changelog-entries guidance).
+
+AGENT_ANALYSIS_COMPLETE
+
+
+
+> Generated by [Bug analyst agent](https://github.com/opsmill/infrahub/actions/runs/32239558430) for #10307 · 110.8 AIC · ⌖ 29.1 AIC · ⊞ 12.3K · [◷](https://github.com/search?q=repo%3Aopsmill%2Finfrahub+%22gh-aw-workflow-call-id%3A+opsmill%2Finfrahub%2Fbug-agent-analyst%22&type=issues)
+> <sub>Comment <em>/bug-analyze</em> to run again</sub>
+
+<!-- gh-aw-agentic-workflow: Bug analyst agent, engine: claude, model: agent, id: 32239558430, workflow_id: bug-agent-analyst, run: https://github.com/opsmill/infrahub/actions/runs/32239558430 -->
+<!-- gh-aw-workflow-call-id: opsmill/infrahub/bug-agent-analyst -->
