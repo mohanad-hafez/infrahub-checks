@@ -1,0 +1,41 @@
+{
+  "repository": "mohanad-hafez/infrahub-checks",
+  "source_ref": "460d724631b0397601d5b869e214ac6ac1c15ff1",
+  "source_tree": "98a184440f57932f4b9c272aa49b20f415714c17",
+  "ancestor_commits": 16605,
+  "describe": "infrahub-v1.11.4-23-g460d72463",
+  "submodules": [
+    {
+      "path": "python_sdk",
+      "commit": "de03cbf9bc872961e94f91c0c68bfa726c2f906f",
+      "bundle": "python_sdk-source-history.bundle",
+      "describe": "v1.23.2-19-gde03cbf"
+    },
+    {
+      "path": "frontend/packages/schema-visualizer",
+      "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d",
+      "bundle": "schema-visualizer-source-history.bundle",
+      "describe": null
+    }
+  ],
+  "assets": [
+    {
+      "name": "source-versioned-history.bundle",
+      "url": "https://github.com/mohanad-hafez/infrahub-checks/releases/download/test-writer-inputs-20261203-v1/source-versioned-history.bundle",
+      "bytes": 217655536,
+      "sha256": "3892ff96bdc68d70934354a422a80baa350d53976f67e20736fa0d0348cc7c36"
+    },
+    {
+      "name": "python_sdk-source-history.bundle",
+      "url": "https://github.com/mohanad-hafez/infrahub-checks/releases/download/test-writer-inputs-20261203-v1/python_sdk-source-history.bundle",
+      "bytes": 5556609,
+      "sha256": "c5c729ada845d7a0626ec0a6ef08364b2ae0b28948e1e495abf034d627c7b0cb"
+    },
+    {
+      "name": "schema-visualizer-source-history.bundle",
+      "url": "https://github.com/mohanad-hafez/infrahub-checks/releases/download/test-writer-inputs-20261203-v1/schema-visualizer-source-history.bundle",
+      "bytes": 144897,
+      "sha256": "54be914b9c47b41fcaa4cd3a9276abf21055b8a19bfcefbc138d4c68af28bc0c"
+    }
+  ]
+}
