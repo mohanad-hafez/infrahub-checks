@@ -1,0 +1,41 @@
+{
+  "repository": "mohanad-hafez/infrahub-checks",
+  "source_ref": "450cd37b1614db3a185e2c7ada6ee951dba64554",
+  "source_tree": "db24742c4b36aa07f9c4054fee6597566e7ddc3c",
+  "ancestor_commits": 14869,
+  "describe": "infrahub-v1.9.3-33-g450cd37b1",
+  "assets": [
+    {
+      "name": "source-versioned-history.bundle",
+      "url": "https://github.com/mohanad-hafez/infrahub-checks/releases/download/analyst-source-inputs-20261203-v2/source-versioned-history.bundle",
+      "bytes": 194622056,
+      "sha256": "fd825ad92f9159f8c4478581baab54d7c836ec45812e37bf521571714199d11c"
+    },
+    {
+      "name": "python_sdk-source-history.bundle",
+      "url": "https://github.com/mohanad-hafez/infrahub-checks/releases/download/analyst-source-inputs-20261203-v2/python_sdk-source-history.bundle",
+      "bytes": 3875122,
+      "sha256": "00f5cfbf6a4e39d2e11a7812844018e89118e0d6150077a4e3691968c70ee129"
+    },
+    {
+      "name": "schema-visualizer-source-history.bundle",
+      "url": "https://github.com/mohanad-hafez/infrahub-checks/releases/download/test-writer-inputs-20261203-v1/schema-visualizer-source-history.bundle",
+      "bytes": 144897,
+      "sha256": "54be914b9c47b41fcaa4cd3a9276abf21055b8a19bfcefbc138d4c68af28bc0c"
+    }
+  ],
+  "submodules": [
+    {
+      "path": "python_sdk",
+      "commit": "dec31010ab95bb3d226f95ee5a2bb05b68a03153",
+      "bundle": "python_sdk-source-history.bundle",
+      "describe": "v1.20.0-0-gdec3101"
+    },
+    {
+      "path": "frontend/packages/schema-visualizer",
+      "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d",
+      "bundle": "schema-visualizer-source-history.bundle",
+      "describe": null
+    }
+  ]
+}
