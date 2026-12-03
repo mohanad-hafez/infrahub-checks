@@ -121,13 +121,13 @@
     {
       "uses": "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97",
       "with": {
-        "python-version": "3.12"
+        "python-version": "3.12.16"
       }
     },
     {
       "uses": "astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9",
       "with": {
-        "version": "latest",
+        "version": "0.13.12",
         "enable-cache": false
       }
     },
@@ -140,7 +140,7 @@
     {
       "uses": "pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa",
       "with": {
-        "version": 10
+        "version": "10.33.2"
       }
     },
     {
