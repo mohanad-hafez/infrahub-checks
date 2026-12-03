@@ -1,0 +1,86 @@
+{
+  "name": "Check native signed transport recovery",
+  "on": {
+    "push": {
+      "branches": [
+        "isolated-fix-signed-20261203-v2"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "write",
+    "issues": "write",
+    "pull-requests": "write"
+  },
+  "jobs": {
+    "transport": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 15,
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "github/gh-aw/actions/setup@399a445fe2d8926c616b54b1b82a16b5b2be4445",
+          "with": {
+            "destination": "${{ runner.temp }}/gh-aw/actions",
+            "job-name": "transport"
+          }
+        },
+        {
+          "name": "Prepare one isolated transport PR",
+          "id": "fixture",
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const dir=process.env.RUNNER_TEMP+'/gh-aw/actions';const {setupGlobals}=require(dir+'/setup_globals.cjs');setupGlobals(core,github,context,exec,io,getOctokit);const task=require(process.env.GITHUB_WORKSPACE+'/.github/fix-transport/fix_native_publication_readiness.cjs');await task.prepare({github,context,core,actionsDir:dir,artifactRoot:'/tmp/gh-aw',sourceRoot:process.env.GITHUB_WORKSPACE+'/native-source',consumerRoot:process.env.GITHUB_WORKSPACE+'/native-consumer',expectedHashes:{\"generate_git_patch.cjs\":\"0dc1feb6e7de5f55e18dc47abc827fc2d1fa8bcb5a6ffe26d154ea17024259e6\",\"generate_git_bundle.cjs\":\"1cfe81c16d8e15554f270699325fd08b58f728bba6f8119130ed87ac3af68ed0\",\"push_to_pull_request_branch.cjs\":\"d63aa0bf9c5458c32f0920193dc67d9a4818d1cdf876cb7825d448b6ef4605b5\",\"push_signed_commits.cjs\":\"f415b78b02b1bb9044928105f2201efd73f6b76c119794217968680874459cf1\",\"resolve_transport_paths.cjs\":\"548b8c3b39f2f57999715eda60cdd6b5ce93dfd76462fca663374681d7f0f609\",\"transport_integrity.cjs\":\"403188e26d53ae719cf55225be8deb9180b485f7d4086f00bda68e4e6290a4c9\"},reviewedFixture:{\"repository\":\"mohanad-hafez/infrahub-checks\",\"pr_number\":19,\"input_head\":\"4fe3fb0942fa7a00a22935be13069f1b6f851391\",\"input_base\":\"21850ea777231d3359ddfd559b659b08bd472c0e\",\"head_ref\":\"ai-bug-pipeline-transport-native-47179857952\",\"base_ref\":\"transport-input-base-47179857952\",\"expected_author\":\"github-actions[bot]\",\"expected_body\":\"Native transport check.\"},compiledPushConfig:{\"if_no_changes\":\"warn\",\"max\":5,\"max_patch_size\":4096,\"protect_top_level_dot_folders\":true,\"protected_files\":[\"package.json\",\"bun.lockb\",\"bunfig.toml\",\"deno.json\",\"deno.jsonc\",\"deno.lock\",\"global.json\",\"NuGet.Config\",\"Directory.Packages.props\",\"mix.exs\",\"mix.lock\",\"go.mod\",\"go.sum\",\"stack.yaml\",\"stack.yaml.lock\",\"pom.xml\",\"build.gradle\",\"build.gradle.kts\",\"settings.gradle\",\"settings.gradle.kts\",\"gradle.properties\",\"package-lock.json\",\"yarn.lock\",\"pnpm-lock.yaml\",\"npm-shrinkwrap.json\",\"requirements.txt\",\"Pipfile\",\"Pipfile.lock\",\"pyproject.toml\",\"setup.py\",\"setup.cfg\",\"Gemfile\",\"Gemfile.lock\",\"uv.lock\",\"CODEOWNERS\",\"DESIGN.md\",\"README.md\",\"CONTRIBUTING.md\",\"SECURITY.md\",\"CODE_OF_CONDUCT.md\",\"AGENTS.md\"],\"protected_files_policy\":\"request-review\"}});"
+          }
+        },
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "ref": "${{ steps.fixture.outputs.head_ref }}",
+            "path": "native-source",
+            "fetch-depth": 0,
+            "persist-credentials": true
+          }
+        },
+        {
+          "name": "Capture three actual local commits through pinned native exporters",
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const dir=process.env.RUNNER_TEMP+'/gh-aw/actions';const {setupGlobals}=require(dir+'/setup_globals.cjs');setupGlobals(core,github,context,exec,io,getOctokit);const task=require(process.env.GITHUB_WORKSPACE+'/.github/fix-transport/fix_native_publication_readiness.cjs');await task.capture({github,context,core,actionsDir:dir,artifactRoot:'/tmp/gh-aw',sourceRoot:process.env.GITHUB_WORKSPACE+'/native-source',consumerRoot:process.env.GITHUB_WORKSPACE+'/native-consumer',expectedHashes:{\"generate_git_patch.cjs\":\"0dc1feb6e7de5f55e18dc47abc827fc2d1fa8bcb5a6ffe26d154ea17024259e6\",\"generate_git_bundle.cjs\":\"1cfe81c16d8e15554f270699325fd08b58f728bba6f8119130ed87ac3af68ed0\",\"push_to_pull_request_branch.cjs\":\"d63aa0bf9c5458c32f0920193dc67d9a4818d1cdf876cb7825d448b6ef4605b5\",\"push_signed_commits.cjs\":\"f415b78b02b1bb9044928105f2201efd73f6b76c119794217968680874459cf1\",\"resolve_transport_paths.cjs\":\"548b8c3b39f2f57999715eda60cdd6b5ce93dfd76462fca663374681d7f0f609\",\"transport_integrity.cjs\":\"403188e26d53ae719cf55225be8deb9180b485f7d4086f00bda68e4e6290a4c9\"},reviewedFixture:{\"repository\":\"mohanad-hafez/infrahub-checks\",\"pr_number\":19,\"input_head\":\"4fe3fb0942fa7a00a22935be13069f1b6f851391\",\"input_base\":\"21850ea777231d3359ddfd559b659b08bd472c0e\",\"head_ref\":\"ai-bug-pipeline-transport-native-47179857952\",\"base_ref\":\"transport-input-base-47179857952\",\"expected_author\":\"github-actions[bot]\",\"expected_body\":\"Native transport check.\"},compiledPushConfig:{\"if_no_changes\":\"warn\",\"max\":5,\"max_patch_size\":4096,\"protect_top_level_dot_folders\":true,\"protected_files\":[\"package.json\",\"bun.lockb\",\"bunfig.toml\",\"deno.json\",\"deno.jsonc\",\"deno.lock\",\"global.json\",\"NuGet.Config\",\"Directory.Packages.props\",\"mix.exs\",\"mix.lock\",\"go.mod\",\"go.sum\",\"stack.yaml\",\"stack.yaml.lock\",\"pom.xml\",\"build.gradle\",\"build.gradle.kts\",\"settings.gradle\",\"settings.gradle.kts\",\"gradle.properties\",\"package-lock.json\",\"yarn.lock\",\"pnpm-lock.yaml\",\"npm-shrinkwrap.json\",\"requirements.txt\",\"Pipfile\",\"Pipfile.lock\",\"pyproject.toml\",\"setup.py\",\"setup.cfg\",\"Gemfile\",\"Gemfile.lock\",\"uv.lock\",\"CODEOWNERS\",\"DESIGN.md\",\"README.md\",\"CONTRIBUTING.md\",\"SECURITY.md\",\"CODE_OF_CONDUCT.md\",\"AGENTS.md\"],\"protected_files_policy\":\"request-review\"}});"
+          }
+        },
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "ref": "${{ steps.fixture.outputs.head_ref }}",
+            "path": "native-consumer",
+            "fetch-depth": 0,
+            "persist-credentials": true
+          }
+        },
+        {
+          "name": "Import independently and verify actual native signing and publication",
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const dir=process.env.RUNNER_TEMP+'/gh-aw/actions';const {setupGlobals}=require(dir+'/setup_globals.cjs');setupGlobals(core,github,context,exec,io,getOctokit);const task=require(process.env.GITHUB_WORKSPACE+'/.github/fix-transport/fix_native_publication_readiness.cjs');await task.publish({github,context,core,actionsDir:dir,artifactRoot:'/tmp/gh-aw',sourceRoot:process.env.GITHUB_WORKSPACE+'/native-source',consumerRoot:process.env.GITHUB_WORKSPACE+'/native-consumer',expectedHashes:{\"generate_git_patch.cjs\":\"0dc1feb6e7de5f55e18dc47abc827fc2d1fa8bcb5a6ffe26d154ea17024259e6\",\"generate_git_bundle.cjs\":\"1cfe81c16d8e15554f270699325fd08b58f728bba6f8119130ed87ac3af68ed0\",\"push_to_pull_request_branch.cjs\":\"d63aa0bf9c5458c32f0920193dc67d9a4818d1cdf876cb7825d448b6ef4605b5\",\"push_signed_commits.cjs\":\"f415b78b02b1bb9044928105f2201efd73f6b76c119794217968680874459cf1\",\"resolve_transport_paths.cjs\":\"548b8c3b39f2f57999715eda60cdd6b5ce93dfd76462fca663374681d7f0f609\",\"transport_integrity.cjs\":\"403188e26d53ae719cf55225be8deb9180b485f7d4086f00bda68e4e6290a4c9\"},reviewedFixture:{\"repository\":\"mohanad-hafez/infrahub-checks\",\"pr_number\":19,\"input_head\":\"4fe3fb0942fa7a00a22935be13069f1b6f851391\",\"input_base\":\"21850ea777231d3359ddfd559b659b08bd472c0e\",\"head_ref\":\"ai-bug-pipeline-transport-native-47179857952\",\"base_ref\":\"transport-input-base-47179857952\",\"expected_author\":\"github-actions[bot]\",\"expected_body\":\"Native transport check.\"},compiledPushConfig:{\"if_no_changes\":\"warn\",\"max\":5,\"max_patch_size\":4096,\"protect_top_level_dot_folders\":true,\"protected_files\":[\"package.json\",\"bun.lockb\",\"bunfig.toml\",\"deno.json\",\"deno.jsonc\",\"deno.lock\",\"global.json\",\"NuGet.Config\",\"Directory.Packages.props\",\"mix.exs\",\"mix.lock\",\"go.mod\",\"go.sum\",\"stack.yaml\",\"stack.yaml.lock\",\"pom.xml\",\"build.gradle\",\"build.gradle.kts\",\"settings.gradle\",\"settings.gradle.kts\",\"gradle.properties\",\"package-lock.json\",\"yarn.lock\",\"pnpm-lock.yaml\",\"npm-shrinkwrap.json\",\"requirements.txt\",\"Pipfile\",\"Pipfile.lock\",\"pyproject.toml\",\"setup.py\",\"setup.cfg\",\"Gemfile\",\"Gemfile.lock\",\"uv.lock\",\"CODEOWNERS\",\"DESIGN.md\",\"README.md\",\"CONTRIBUTING.md\",\"SECURITY.md\",\"CODE_OF_CONDUCT.md\",\"AGENTS.md\"],\"protected_files_policy\":\"request-review\"}});"
+          }
+        },
+        {
+          "name": "Save native signed transport proof",
+          "if": "always()",
+          "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "with": {
+            "name": "fix-native-signed-readiness-v2",
+            "path": "/tmp/gh-aw/TECHNICAL-INPUT.json\n/tmp/gh-aw/TECHNICAL-PUBLICATION-JOURNAL.json\n/tmp/gh-aw/NATIVE-PUBLICATION-READINESS.json\n/tmp/gh-aw/native-publication-prepared/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    }
+  }
+}
