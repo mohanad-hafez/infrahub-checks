@@ -1,0 +1,81 @@
+{
+  "name": "Check captured test source import",
+  "on": {
+    "push": {
+      "branches": [
+        "isolated-test-commit-import-20261203-v1"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read",
+    "issues": "read"
+  },
+  "jobs": {
+    "source": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "repository": "mohanad-hafez/infrahub-checks",
+            "ref": "837e61b4955edff4420cdcda9f3261a4830529d6",
+            "sparse-checkout": ".github",
+            "fetch-depth": 1,
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "repository": "mohanad-hafez/infrahub-checks",
+            "ref": "460d724631b0397601d5b869e214ac6ac1c15ff1",
+            "path": "test-source",
+            "fetch-depth": 1,
+            "submodules": false,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Setup exact native runtime scripts",
+          "uses": "github/gh-aw/actions/setup@399a445fe2d8926c616b54b1b82a16b5b2be4445",
+          "with": {
+            "destination": "${{ runner.temp }}/gh-aw/actions",
+            "job-name": "source"
+          }
+        },
+        {
+          "name": "Stage runtime and exact source-only history",
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const fs=require('fs'),path=require('path'),c=require('crypto'),assert=require('assert/strict'),hash=b=>c.createHash('sha256').update(b).digest('hex');const actions=process.env.RUNNER_TEMP+'/gh-aw/actions';assert.equal(hash(fs.readFileSync(actions+'/copilot_harness.cjs')),'d2fb9894d0ec0b7ab70880a455491b3a2bfa64fb81f01ed02de0fba3112bb2b6');for(const [n,h]of Object.entries({\"commit_test_files.cjs\":\"5453c890939fa867630f4be4fd9d56dfa7075536e08bbf12a8cd5c90a23c832c\",\"import_test_commit_source.cjs\":\"cb3e0d5633f90345cc4a0624910285826acc7d1360f7507c4b87f70b93a82852\",\"integrated_auto_harness.cjs\":\"02f7b5694a43afaa337ebb85f71f8e254e58dd1ac185f72a71ad9289a22eff36\",\"LICENSE.gh-aw\":\"2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7\",\"lock_native_phase_harness.cjs\":\"cb69721038e819202f7cd67d4002fcbe741063c6867a1cc74bae6cfafbf18e13\",\"lock_phase_controller.cjs\":\"3b398deb145df67f910be5c34a1f95a46f4c4d567be8300dab31fdeed6a855e7\",\"lock_phase_evidence.cjs\":\"123160830d886ea9ead231b9ec2bf35d1083a10c5f68f51e3cd3b7f41172b6d0\",\"lock_phase_output_scope.cjs\":\"6721e698b15bb4ffef18f2d3a0efbcc32dfa99f602efd9fcd6cdb0f6d737a60f\",\"test-commit-plan.json\":\"f90ddf34efb8d51a1207cdb98c31dd0beb7f7676eefd230a5bcd74c24f1925ad\",\"test-commit-source.json\":\"519206edcce024d9f8393fdee70c267ad0d08d838d722108cb9756a18ee81b75\",\"test_commit_phase_controller.cjs\":\"1cd4f2296e0a950c92a718cf9989bb8c9d3215935ee1ef4decf86d1fa0c42239\"})){const b=fs.readFileSync(process.env.GITHUB_WORKSPACE+'/.github/integration-runtime/'+n);assert.equal(hash(b),h,n);fs.copyFileSync('.github/integration-runtime/'+n,actions+'/'+n);}require(actions+'/import_test_commit_source.cjs').importSource(process.env.GITHUB_WORKSPACE+'/test-source',JSON.parse(fs.readFileSync(actions+'/test-commit-source.json')),process.env.RUNNER_TEMP+'/test-commit-input-before.json');"
+          }
+        },
+        {
+          "name": "Require genuine prior analyst state",
+          "working-directory": "test-source",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}",
+            "REPO": "mohanad-hafez/infrahub-checks",
+            "ISSUE_NUMBER": "18"
+          },
+          "run": "set -euo pipefail\nfail() {\n  echo \"::error::$1\"\n  echo \"### Gate failed\" >> \"$GITHUB_STEP_SUMMARY\"\n  echo \"$1\" >> \"$GITHUB_STEP_SUMMARY\"\n  exit 1\n}\n\nISSUE_JSON=$(gh api \"repos/$REPO/issues/$ISSUE_NUMBER\")\nIS_PR=$(echo \"$ISSUE_JSON\" | jq -r 'if .pull_request then \"true\" else \"false\" end')\n\nif [ \"$IS_PR\" = \"true\" ]; then\n  PR_BODY=$(gh api \"repos/$REPO/pulls/$ISSUE_NUMBER\" | jq -r '.body // \"\"')\n\n  if [[ \"$PR_BODY\" != *\"AGENT_TEST_COMPLETE\"* ]]; then\n    fail \"Cannot run /bug-tdd here: PR has no AGENT_TEST_COMPLETE marker.\"\n  fi\n  if [[ \"$PR_BODY\" == *\"AGENT_FIX_COMPLETE\"* ]]; then\n    fail \"Cannot run /bug-tdd: fix already applied (AGENT_FIX_COMPLETE present). Test revision after fix is unsupported.\"\n  fi\n\n  REQ=$(gh api \"repos/$REPO/issues/$ISSUE_NUMBER/comments\" --paginate \\\n    --jq '[.[] | select((.user.login == \"opsmill-bug-pipeline[bot]\" or .user.login == \"github-actions[bot]\" or .user.login == \"claude[bot]\")\n      and (.body | contains(\"AGENT_REVIEW_VERDICT: TEST_CHANGES_REQUESTED\")))] | length')\n  if [ \"$REQ\" = \"0\" ]; then\n    fail \"Cannot run /bug-tdd: no TEST_CHANGES_REQUESTED verdict from reviewer to act on.\"\n  fi\n  exit 0\nfi\n\nANALYSIS=$(gh api \"repos/$REPO/issues/$ISSUE_NUMBER/comments\" --paginate \\\n  --jq '[.[] | select((.user.login == \"opsmill-bug-pipeline[bot]\" or .user.login == \"github-actions[bot]\" or .user.login == \"claude[bot]\")\n    and (.body | contains(\"AGENT_ANALYSIS_COMPLETE\")))] | length')\nif [ \"$ANALYSIS\" = \"0\" ]; then\n  fail \"Cannot run /bug-tdd: no AGENT_ANALYSIS_COMPLETE comment from analyst. Run /bug-analyze first.\"\nfi"
+        },
+        {
+          "name": "Keep actual import proof",
+          "if": "always()",
+          "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "with": {
+            "name": "test-commit-import-proof-v1",
+            "path": "${{ runner.temp }}/test-commit-input-before.json",
+            "if-no-files-found": "error"
+          }
+        }
+      ]
+    }
+  },
+  "env": {
+    "REGISTRATION_REVISION": "1"
+  }
+}
