@@ -1,0 +1,74 @@
+{
+  "name": "Check original source import",
+  "on": {
+    "push": {
+      "branches": [
+        "isolated-analyst-import-20261203-v2"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read",
+    "issues": "read"
+  },
+  "jobs": {
+    "source": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "repository": "mohanad-hafez/infrahub-checks",
+            "ref": "bbf30f11360353c23331ce6f84e6e73a147b1469",
+            "sparse-checkout": ".github",
+            "fetch-depth": 1,
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "repository": "mohanad-hafez/infrahub-checks",
+            "ref": "450cd37b1614db3a185e2c7ada6ee951dba64554",
+            "path": "test-source",
+            "fetch-depth": 1,
+            "submodules": false,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Run exact deployed source import",
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=require('assert/strict'),dir=process.env.GITHUB_WORKSPACE+'/.github/integration-runtime';\nconst expected={\"import_source.cjs\":\"cb3e0d5633f90345cc4a0624910285826acc7d1360f7507c4b87f70b93a82852\",\"source-input.json\":\"48fa36626961a4b1b63a1c6545143c721af94a2b1f4f65f329ad2dcb6c291846\"};\nfor(const [name,hash]of Object.entries(expected))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,name))).digest('hex'),hash);\nrequire(path.join(dir,'import_source.cjs')).importSource(process.env.GITHUB_WORKSPACE+'/test-source',JSON.parse(fs.readFileSync(path.join(dir,'source-input.json'))),process.env.RUNNER_TEMP+'/analyst-source-input-before.json');"
+          }
+        },
+        {
+          "name": "Run unchanged prior-state gate",
+          "working-directory": "test-source",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}",
+            "ISSUE_NUMBER": "17",
+            "REPO": "mohanad-hafez/infrahub-checks"
+          },
+          "shell": "bash",
+          "run": "set -euo pipefail\nfail() {\n  echo \"::error::$1\"\n  echo \"### Gate failed\" >> \"$GITHUB_STEP_SUMMARY\"\n  echo \"$1\" >> \"$GITHUB_STEP_SUMMARY\"\n  exit 1\n}\n\nISSUE_JSON=$(gh api \"repos/$REPO/issues/$ISSUE_NUMBER\")\nIS_PR=$(echo \"$ISSUE_JSON\" | jq -r 'if .pull_request then \"true\" else \"false\" end')\n\nif [ \"$IS_PR\" = \"true\" ]; then\n  PR_BODY=$(gh api \"repos/$REPO/pulls/$ISSUE_NUMBER\" | jq -r '.body // \"\"')\n\n  if [[ \"$PR_BODY\" != *\"AGENT_TEST_COMPLETE\"* ]]; then\n    fail \"Cannot run /bug-tdd here: PR has no AGENT_TEST_COMPLETE marker.\"\n  fi\n  if [[ \"$PR_BODY\" == *\"AGENT_FIX_COMPLETE\"* ]]; then\n    fail \"Cannot run /bug-tdd: fix already applied (AGENT_FIX_COMPLETE present). Test revision after fix is unsupported.\"\n  fi\n\n  REQ=$(gh api \"repos/$REPO/issues/$ISSUE_NUMBER/comments\" --paginate \\\n    --jq '[.[] | select((.user.login == \"infrahub-bug-pipeline[bot]\" or .user.login == \"github-actions[bot]\" or .user.login == \"claude[bot]\")\n      and (.body | contains(\"AGENT_REVIEW_VERDICT: TEST_CHANGES_REQUESTED\")))] | length')\n  if [ \"$REQ\" = \"0\" ]; then\n    fail \"Cannot run /bug-tdd: no TEST_CHANGES_REQUESTED verdict from reviewer to act on.\"\n  fi\n  exit 0\nfi\n\nANALYSIS=$(gh api \"repos/$REPO/issues/$ISSUE_NUMBER/comments\" --paginate \\\n  --jq '[.[] | select((.user.login == \"infrahub-bug-pipeline[bot]\" or .user.login == \"github-actions[bot]\" or .user.login == \"claude[bot]\")\n    and (.body | contains(\"AGENT_ANALYSIS_COMPLETE\")))] | length')\nif [ \"$ANALYSIS\" = \"0\" ]; then\n  fail \"Cannot run /bug-tdd: no AGENT_ANALYSIS_COMPLETE comment from analyst. Run /bug-analyze first.\"\nfi"
+        },
+        {
+          "name": "Keep actual import evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "with": {
+            "name": "analyst-import-proof-v2",
+            "path": "${{ runner.temp }}/analyst-source-input-before.json",
+            "if-no-files-found": "error"
+          }
+        }
+      ]
+    }
+  },
+  "env": {
+    "REGISTRATION_REVISION": "1"
+  }
+}
