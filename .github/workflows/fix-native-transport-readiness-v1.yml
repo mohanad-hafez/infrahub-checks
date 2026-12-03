@@ -1,0 +1,52 @@
+{
+  "name": "Check native prepared-fix transport",
+  "on": {
+    "push": {
+      "branches": [
+        "isolated-fix-transport-20261203-v1"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "transport": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "steps": [
+        {
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Setup pinned native runtime scripts",
+          "uses": "github/gh-aw/actions/setup@399a445fe2d8926c616b54b1b82a16b5b2be4445",
+          "with": {
+            "destination": "${{ runner.temp }}/gh-aw/actions",
+            "job-name": "transport"
+          }
+        },
+        {
+          "name": "Exercise actual native exporters without inference or publication",
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const dir=process.env.RUNNER_TEMP+'/gh-aw/actions';const {setupGlobals}=require(dir+'/setup_globals.cjs');setupGlobals(core,github,context,exec,io,getOctokit);const {main}=require(process.env.GITHUB_WORKSPACE+'/.github/fix-transport/fix_publication_native_readiness.cjs');const proof=await main({actionsDir:dir,sourceRoot:process.env.RUNNER_TEMP+'/fix-transport-source',artifactRoot:'/tmp/gh-aw',expectedNativeHashes:{\"generate_git_patch.cjs\":\"0dc1feb6e7de5f55e18dc47abc827fc2d1fa8bcb5a6ffe26d154ea17024259e6\",\"generate_git_bundle.cjs\":\"1cfe81c16d8e15554f270699325fd08b58f728bba6f8119130ed87ac3af68ed0\"}});core.info(JSON.stringify(proof));"
+          }
+        },
+        {
+          "name": "Save local transport compatibility proof",
+          "if": "always()",
+          "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "with": {
+            "name": "fix-native-transport-readiness-v1",
+            "path": "/tmp/gh-aw/NATIVE-READINESS.json\n/tmp/gh-aw/fix-readiness-prepared/",
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    }
+  }
+}
