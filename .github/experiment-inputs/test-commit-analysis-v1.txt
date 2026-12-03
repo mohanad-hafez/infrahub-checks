@@ -1,0 +1,51 @@
+## Root cause analysis for #10942
+
+**Issue:** bug: malformed human_friendly_id path passes validation, then breaks later schema loads
+**Based on:** `460d724631b0397601d5b869e214ac6ac1c15ff1`
+**Bug clarity:** CLEAR
+**Code identification:** RESOLVED
+
+### Root cause
+Two code paths parse the same `__`-delimited path with different strictness: `parse_schema_path` silently ignores extra path segments (so the malformed HFID passes all schema validation), while the uniqueness checker's `get_attribute_path_from_string` does a strict two-value unpack that crashes on the same string.
+
+### Affected files
+- `backend/infrahub/core/schema/basenode_schema.py` — lines 541-581 (`parse_schema_path`): the attribute branch (546-548) reads `attribute_piece = path_parts[0]` / `property_piece = path_parts[1]` and never checks for leftover parts; the relationship (542-545) and `parent` (549-557) branches do the same with parts[0..2]. `first_name__value__last_name__value` splits into 4 parts, only the first two are read, the rest are discarded, and a valid `SchemaAttributePath` for `first_name__value` is returned. This is why validation accepts it.
+- `backend/infrahub/core/validators/uniqueness/checker.py` — line 39: `name, property_name = path.split("__")`. With 4 parts this raises `ValueError: too many values to unpack (expected 2, got 4)` — the exact user-facing error. This is a *second, independent* parser that assumes at most two parts.
+- `backend/infrahub/core/schema/schema_branch.py` — lines 1774-1805 (`_propagate_human_friendly_id_to_constraints`): runs inside `process()` at lines 754/763, **before** `validate_human_friendly_id` (line 803). Because `parse_schema_path` accepts the malformed path, `convert_hfid_to_uniqueness_constraint` returns `["first_name__value__last_name__value"]` and it is appended verbatim to `uniqueness_constraints`, then persisted by `HashableModel.update`. This is why correcting the HFID afterward does not clear the stored constraint (point 3 in the report).
+
+### Explanation
+The schema-processing pipeline (`process()` → `process_validate()`) validates HFID and uniqueness paths through `validate_schema_path` → `parse_schema_path`. That parser is lenient: it never asserts that the path was fully consumed, so any path with more `__`-segments than the matched shape allows (attribute: max `attr__property` = 2 parts; relationship/parent: max `rel__attr__property` = 3 parts) is silently truncated and accepted. The first load therefore succeeds, and the malformed path is also copied into `uniqueness_constraints` during `process_human_friendly_id`.
+
+The crash surfaces later, when a node schema change triggers the uniqueness constraint migration. The `UniquenessChecker` uses its own parser, `get_attribute_path_from_string`, whose `path.split("__")` into exactly two names is not defensive and raises an unhandled `ValueError`. Because this checker only runs when the node's schema actually changes, the failure appears on a *later, unrelated* load (e.g. setting `telephone_number` to `state: absent`), far from the real cause — hence the confusing message that names neither the node, the attribute, nor the HFID.
+
+Note the two expected behaviors share one root cause. Closing the divergence in the shared parser fixes both: `validate_human_friendly_id` (line 803) and `validate_uniqueness_constraints` (line 796, which loops every `constraint_path` through `validate_schema_path` at 1019-1028) both already wrap `AttributePathParsingError` into a `ValueError` prefixed with `{kind}.{element}:`. Once `parse_schema_path` rejects the extra parts, the first load fails at HFID validation and a later load of a schema carrying an already-stored malformed constraint fails at uniqueness-constraint validation — both as handled validation errors that name the node and the path, before the uniqueness checker ever runs.
+
+## Fix strategy
+
+**Approach:** Make `parse_schema_path` in `basenode_schema.py` reject a path whose `__`-segment count exceeds what the matched branch consumes — attribute branch: more than 2 parts; relationship and `parent` branches: more than 3 parts — by raising `AttributePathParsingError` naming the path and `self.kind`. This is the single correct place because it is the shared parser behind `validate_schema_path`, so the fix automatically covers HFID, uniqueness constraints, order_by, default_filter and display_label, and produces the node-and-path-named error the issue asks for via the existing error wrapping in `validate_schema_path`.
+
+Add a defensive guard in `get_attribute_path_from_string` (`checker.py`) so a path with more than two `__`-segments raises a clear, handled error (consistent with its existing `raise ValueError(f"{path} is not valid on {schema.kind}")`) instead of an unguarded unpack. This protects against malformed constraints already persisted in instances created before the primary fix.
+
+**Scope:** Small. One guard (a few lines) in `parse_schema_path` after the branch assignment that checks the part count against the branch's maximum; one guard (a few lines) in `get_attribute_path_from_string`. No new abstractions. Extend existing tests for `parse_schema_path` / `validate_human_friendly_id` / `validate_uniqueness_constraints` rather than adding a new suite.
+
+**Do NOT:**
+- Do **not** change `path.split("__")` to `path.split("__", 1)` in the checker — that silently mis-parses `value__last_name__value` as a property name instead of rejecting the path.
+- Do **not** make `parse_schema_path` silently truncate or normalize the extra segments — the required behavior is rejection, not guessing intent.
+- Do **not** add the rejection only inside `validate_human_friendly_id`; the shared parser is the correct single location, and it is also what makes the already-stored-constraint reload path (expected behavior #2) report a clean error.
+- Do **not** treat a data-migration/cleanup of already-stored malformed constraints as the core fix — the required behavior is a handled validation error on reload. A cleanup migration, if wanted, is a separate follow-up.
+
+## Notes for downstream steps
+- Thresholds: attribute branch allows at most `attr__property` (2 parts); relationship and `parent` branches allow at most `rel__attr__property` (3 parts). Attribute/relationship names contain only single underscores, and `__` is the established delimiter, so counting `path.split("__")` parts is safe.
+- Two distinct reproduction cases for the test-writer: (a) a `SchemaBranch`/node whose `human_friendly_id` contains `first_name__value__last_name__value` — loading/validating should raise a `ValueError` naming the node kind and the path, not pass; (b) a node whose `uniqueness_constraints` already contains `["first_name__value__last_name__value"]` — `validate_uniqueness_constraints` should raise the same kind of handled error, and `get_attribute_path_from_string` should not raise the bare `too many values to unpack`.
+- Ordering detail worth preserving: `process_human_friendly_id` (lines 754/763) runs before `validate_human_friendly_id` (803). Once `parse_schema_path` rejects, `convert_hfid_to_uniqueness_constraint` raises `AttributePathParsingError`, which `_propagate_human_friendly_id_to_constraints` swallows when `raise_parsing_errors=False`, so no malformed constraint is stored on a fresh load, and the user-facing error comes from HFID validation at 803. Confirm this holds so the error points at the HFID rather than at a derived constraint.
+- Related closed issue #10793 touched the same HFID→uniqueness-constraint propagation area; check its tests/fixtures to extend rather than duplicate coverage.
+
+AGENT_ANALYSIS_COMPLETE
+
+
+
+> Generated by [Bug analyst agent](https://github.com/opsmill/infrahub/actions/runs/37658393911) for #10942 · 127.8 AIC · ⌖ 11.8 AIC · ⊞ 12.7K · [◷](https://github.com/search?q=repo%3Aopsmill%2Finfrahub+%22gh-aw-workflow-call-id%3A+opsmill%2Finfrahub%2Fbug-agent-analyst%22&type=issues)
+> <sub>Comment <em>/bug-analyze</em> to run again</sub>
+
+<!-- gh-aw-agentic-workflow: Bug analyst agent, engine: claude, model: agent, id: 37658393911, workflow_id: bug-agent-analyst, run: https://github.com/opsmill/infrahub/actions/runs/37658393911 -->
+<!-- gh-aw-workflow-call-id: opsmill/infrahub/bug-agent-analyst -->

@@ -1,0 +1,41 @@
+{
+  "name": "Prepare test input",
+  "on": {
+    "push": {
+      "branches": [
+        "isolated-test-commit-input-20261203-v1"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read",
+    "issues": "write"
+  },
+  "jobs": {
+    "prepare": {
+      "if": "github.repository == 'mohanad-hafez/infrahub-checks'",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 3,
+      "steps": [
+        {
+          "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "with": {
+            "script": "const fs=require('fs'),c=require('crypto'),issue_number=18;\nconst save=x=>fs.writeFileSync('input-journal.json',JSON.stringify(x,null,2));\nconst comments=await github.paginate(github.rest.issues.listComments,{...context.repo,issue_number,per_page:100});\nif(comments.length)throw Error('Prior comments exist; do not replay');\nconst response=await github.rest.repos.getContent({...context.repo,path:'.github/experiment-inputs/test-commit-analysis-v1.txt',ref:context.sha});\nif(Array.isArray(response.data)||response.data.type!=='file')throw Error('Missing frozen analysis');\nconst body=Buffer.from(response.data.content,'base64').toString('utf8');\nif(c.createHash('sha256').update(body).digest('hex')!=='26f8224d908b1850c5dadaf7086e0b368b17b7e0fb501f9ddfd4b674a2790d61')throw Error('Input bytes changed');\nconst journal={issue_number,run_id:context.runId,body_sha256:'26f8224d908b1850c5dadaf7086e0b368b17b7e0fb501f9ddfd4b674a2790d61',state:'pending'};save(journal);\nconst responseComment=await github.rest.issues.createComment({...context.repo,issue_number,body});\nif(responseComment.data.user.login!=='github-actions[bot]')throw Error('Unexpected real author');\njournal.state='confirmed';journal.comment=responseComment.data;save(journal);"
+          }
+        },
+        {
+          "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "if": "always()",
+          "with": {
+            "name": "test-commit-input-v1",
+            "path": "input-journal.json",
+            "if-no-files-found": "error"
+          }
+        }
+      ]
+    }
+  },
+  "env": {
+    "REGISTRATION_REVISION": "1"
+  }
+}
