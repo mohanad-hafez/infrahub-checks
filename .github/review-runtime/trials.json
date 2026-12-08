@@ -1,0 +1,231 @@
+{
+  "at": "2026-12-08T04:38:46.624Z",
+  "repository": "mohanad-hafez/infrahub-checks",
+  "source_pr": "https://github.com/opsmill/infrahub/pull/9939",
+  "issue_number": 20,
+  "rows": [
+    {
+      "trial": "agent-01",
+      "arm": "original",
+      "pr_number": 27,
+      "issue_number": 20,
+      "head_ref": "ai-bug-pipeline-20-captured-9939-agent-01",
+      "head_sha": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+      "base_branch": "integration-review-captured-9939-base",
+      "base_sha": "3480537b866ef2702b1a846c972385f19e003577",
+      "body_sha256": "8baa8dcee073e1445ff84b05df7a10159f8e0e16577aa7519b5d9010a43b96d3",
+      "comments_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_origin": "captured real upstream agent test",
+      "historical_writer_run": 29521197746,
+      "captured_test_checks_verified": true,
+      "captured_test_readiness": "infrahub-test-readiness-20261208/CAPTURED-BUG-REVIEW.json",
+      "source_continuation": false,
+      "scientific_dispatch_approved": false,
+      "genuine_generated_input_verified": true,
+      "source_manifest": {
+        "repository": "mohanad-hafez/infrahub-checks",
+        "source_ref": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+        "source_tree": "5f630f23c36b1099c010a70851cf892b86f42715",
+        "test_path": "backend/tests/unit/git/test_git_repository.py",
+        "test_sha256": "3f5953ef43bfc9067c892daf0900dd657bc0136469ccf024c3a9ae64743e8cdb",
+        "submodules": [
+          {
+            "path": "python_sdk",
+            "commit": "c478a75935475bb7bfaa1fddd1428770465c3724"
+          },
+          {
+            "path": "frontend/packages/schema-visualizer",
+            "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d"
+          }
+        ]
+      },
+      "expected_input_sha256": "c27ea65037d23bf8c73bdb580d9b74f1fa0b69a95d46a3dd0362fce8e4f3a881"
+    },
+    {
+      "trial": "code-01",
+      "arm": "code",
+      "pr_number": 28,
+      "issue_number": 20,
+      "head_ref": "ai-bug-pipeline-20-captured-9939-code-01",
+      "head_sha": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+      "base_branch": "integration-review-captured-9939-base",
+      "base_sha": "3480537b866ef2702b1a846c972385f19e003577",
+      "body_sha256": "8baa8dcee073e1445ff84b05df7a10159f8e0e16577aa7519b5d9010a43b96d3",
+      "comments_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_origin": "captured real upstream agent test",
+      "historical_writer_run": 29521197746,
+      "captured_test_checks_verified": true,
+      "captured_test_readiness": "infrahub-test-readiness-20261208/CAPTURED-BUG-REVIEW.json",
+      "source_continuation": false,
+      "scientific_dispatch_approved": false,
+      "genuine_generated_input_verified": true,
+      "source_manifest": {
+        "repository": "mohanad-hafez/infrahub-checks",
+        "source_ref": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+        "source_tree": "5f630f23c36b1099c010a70851cf892b86f42715",
+        "test_path": "backend/tests/unit/git/test_git_repository.py",
+        "test_sha256": "3f5953ef43bfc9067c892daf0900dd657bc0136469ccf024c3a9ae64743e8cdb",
+        "submodules": [
+          {
+            "path": "python_sdk",
+            "commit": "c478a75935475bb7bfaa1fddd1428770465c3724"
+          },
+          {
+            "path": "frontend/packages/schema-visualizer",
+            "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d"
+          }
+        ]
+      },
+      "expected_input_sha256": "36f0df40f35f44b1f6fdfb9070f074c676ff533bce2a8e21089553f95e9b0c88"
+    },
+    {
+      "trial": "code-02",
+      "arm": "code",
+      "pr_number": 29,
+      "issue_number": 20,
+      "head_ref": "ai-bug-pipeline-20-captured-9939-code-02",
+      "head_sha": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+      "base_branch": "integration-review-captured-9939-base",
+      "base_sha": "3480537b866ef2702b1a846c972385f19e003577",
+      "body_sha256": "8baa8dcee073e1445ff84b05df7a10159f8e0e16577aa7519b5d9010a43b96d3",
+      "comments_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_origin": "captured real upstream agent test",
+      "historical_writer_run": 29521197746,
+      "captured_test_checks_verified": true,
+      "captured_test_readiness": "infrahub-test-readiness-20261208/CAPTURED-BUG-REVIEW.json",
+      "source_continuation": false,
+      "scientific_dispatch_approved": false,
+      "genuine_generated_input_verified": true,
+      "source_manifest": {
+        "repository": "mohanad-hafez/infrahub-checks",
+        "source_ref": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+        "source_tree": "5f630f23c36b1099c010a70851cf892b86f42715",
+        "test_path": "backend/tests/unit/git/test_git_repository.py",
+        "test_sha256": "3f5953ef43bfc9067c892daf0900dd657bc0136469ccf024c3a9ae64743e8cdb",
+        "submodules": [
+          {
+            "path": "python_sdk",
+            "commit": "c478a75935475bb7bfaa1fddd1428770465c3724"
+          },
+          {
+            "path": "frontend/packages/schema-visualizer",
+            "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d"
+          }
+        ]
+      },
+      "expected_input_sha256": "86ee7b0f280c81efb81d5be8dbc7851d281a490915099af0e990d6d6ee97448d"
+    },
+    {
+      "trial": "agent-02",
+      "arm": "original",
+      "pr_number": 30,
+      "issue_number": 20,
+      "head_ref": "ai-bug-pipeline-20-captured-9939-agent-02",
+      "head_sha": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+      "base_branch": "integration-review-captured-9939-base",
+      "base_sha": "3480537b866ef2702b1a846c972385f19e003577",
+      "body_sha256": "8baa8dcee073e1445ff84b05df7a10159f8e0e16577aa7519b5d9010a43b96d3",
+      "comments_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_origin": "captured real upstream agent test",
+      "historical_writer_run": 29521197746,
+      "captured_test_checks_verified": true,
+      "captured_test_readiness": "infrahub-test-readiness-20261208/CAPTURED-BUG-REVIEW.json",
+      "source_continuation": false,
+      "scientific_dispatch_approved": false,
+      "genuine_generated_input_verified": true,
+      "source_manifest": {
+        "repository": "mohanad-hafez/infrahub-checks",
+        "source_ref": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+        "source_tree": "5f630f23c36b1099c010a70851cf892b86f42715",
+        "test_path": "backend/tests/unit/git/test_git_repository.py",
+        "test_sha256": "3f5953ef43bfc9067c892daf0900dd657bc0136469ccf024c3a9ae64743e8cdb",
+        "submodules": [
+          {
+            "path": "python_sdk",
+            "commit": "c478a75935475bb7bfaa1fddd1428770465c3724"
+          },
+          {
+            "path": "frontend/packages/schema-visualizer",
+            "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d"
+          }
+        ]
+      },
+      "expected_input_sha256": "fee42bed7d90e0bfe363593bd211fb6a2f3734cc9631fd62b8c9c3d1509076e0"
+    },
+    {
+      "trial": "agent-03",
+      "arm": "original",
+      "pr_number": 31,
+      "issue_number": 20,
+      "head_ref": "ai-bug-pipeline-20-captured-9939-agent-03",
+      "head_sha": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+      "base_branch": "integration-review-captured-9939-base",
+      "base_sha": "3480537b866ef2702b1a846c972385f19e003577",
+      "body_sha256": "8baa8dcee073e1445ff84b05df7a10159f8e0e16577aa7519b5d9010a43b96d3",
+      "comments_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_origin": "captured real upstream agent test",
+      "historical_writer_run": 29521197746,
+      "captured_test_checks_verified": true,
+      "captured_test_readiness": "infrahub-test-readiness-20261208/CAPTURED-BUG-REVIEW.json",
+      "source_continuation": false,
+      "scientific_dispatch_approved": false,
+      "genuine_generated_input_verified": true,
+      "source_manifest": {
+        "repository": "mohanad-hafez/infrahub-checks",
+        "source_ref": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+        "source_tree": "5f630f23c36b1099c010a70851cf892b86f42715",
+        "test_path": "backend/tests/unit/git/test_git_repository.py",
+        "test_sha256": "3f5953ef43bfc9067c892daf0900dd657bc0136469ccf024c3a9ae64743e8cdb",
+        "submodules": [
+          {
+            "path": "python_sdk",
+            "commit": "c478a75935475bb7bfaa1fddd1428770465c3724"
+          },
+          {
+            "path": "frontend/packages/schema-visualizer",
+            "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d"
+          }
+        ]
+      },
+      "expected_input_sha256": "68d6f14698ea75d69b08388b67691d2e8f8da09e48f75b24c9b7fd8b83d8e9b8"
+    },
+    {
+      "trial": "code-03",
+      "arm": "code",
+      "pr_number": 32,
+      "issue_number": 20,
+      "head_ref": "ai-bug-pipeline-20-captured-9939-code-03",
+      "head_sha": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+      "base_branch": "integration-review-captured-9939-base",
+      "base_sha": "3480537b866ef2702b1a846c972385f19e003577",
+      "body_sha256": "8baa8dcee073e1445ff84b05df7a10159f8e0e16577aa7519b5d9010a43b96d3",
+      "comments_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_origin": "captured real upstream agent test",
+      "historical_writer_run": 29521197746,
+      "captured_test_checks_verified": true,
+      "captured_test_readiness": "infrahub-test-readiness-20261208/CAPTURED-BUG-REVIEW.json",
+      "source_continuation": false,
+      "scientific_dispatch_approved": false,
+      "genuine_generated_input_verified": true,
+      "source_manifest": {
+        "repository": "mohanad-hafez/infrahub-checks",
+        "source_ref": "680879b837a6e8d1c437ae54a340d2eb86527ace",
+        "source_tree": "5f630f23c36b1099c010a70851cf892b86f42715",
+        "test_path": "backend/tests/unit/git/test_git_repository.py",
+        "test_sha256": "3f5953ef43bfc9067c892daf0900dd657bc0136469ccf024c3a9ae64743e8cdb",
+        "submodules": [
+          {
+            "path": "python_sdk",
+            "commit": "c478a75935475bb7bfaa1fddd1428770465c3724"
+          },
+          {
+            "path": "frontend/packages/schema-visualizer",
+            "commit": "f7d3cc5af409e9db7916947e33b887737a626d4d"
+          }
+        ]
+      },
+      "expected_input_sha256": "dd1acdbde1a6a88018bfdf7442f0eb7b6404724ba8b3e0a0b0cc3e28818b996b"
+    }
+  ],
+  "source_kind": "captured real upstream agent test; real owned bot publication"
+}
